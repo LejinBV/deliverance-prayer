@@ -7,12 +7,22 @@
 import { Platform, Share } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import * as Sharing from 'expo-sharing';
-import RNShare from 'react-native-share';
+
+// Loaded only when sharing, so the app still opens in Expo Go (which doesn't include it)
+function loadRNShare(): { open: (o: object) => Promise<unknown> } | null {
+  try {
+    return require('react-native-share').default;
+  } catch {
+    return null;
+  }
+}
 
 /** Returns true if the fallback was used and the text was copied to the clipboard. */
 export async function shareImageWithText(imageUri: string, text: string, title?: string): Promise<boolean> {
   // 1. Image + caption together
   try {
+    const RNShare = loadRNShare();
+    if (!RNShare) throw new Error('react-native-share not available');
     await RNShare.open({
       url: imageUri.startsWith('file://') ? imageUri : `file://${imageUri}`,
       type: 'image/jpeg',
