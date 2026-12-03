@@ -113,7 +113,7 @@ export default function AppTour() {
           )}
           <Pressable
             onPress={() => (isLast ? finishTour() : goTo(index + 1))}
-            style={({ pressed }) => [styles.nextBtn, pressed && { opacity: 0.85 }]}
+            style={({ pressed }) => [styles.nextBtn, pressed && { backgroundColor: 'rgba(255,255,255,0.15)' }]}
           >
             <Text style={styles.nextText}>{isLast ? 'Get Started' : 'Next'}</Text>
           </Pressable>
@@ -165,15 +165,16 @@ const styles = StyleSheet.create({
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.35)' },
   dotActive: { width: 24, backgroundColor: colors.gold },
-  buttons: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  backBtn: { width: 80, paddingVertical: 14 },
-  backText: { fontFamily: fonts.enBold, fontSize: 16, color: 'rgba(255,255,255,0.8)' },
+  buttons: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  backBtn: { minWidth: 80, paddingVertical: 10 },
+  backText: { fontFamily: fonts.enBold, fontSize: 15, color: 'rgba(255,255,255,0.8)' },
   nextBtn: {
-    flex: 1,
-    backgroundColor: colors.gold,
-    borderRadius: 30,
-    paddingVertical: 15,
+    borderWidth: 1.5,
+    borderColor: colors.white,
+    borderRadius: 24,
+    paddingVertical: 9,
+    paddingHorizontal: 28,
     alignItems: 'center',
   },
-  nextText: { fontFamily: fonts.enBold, fontSize: 16, color: colors.redDark },
+  nextText: { fontFamily: fonts.enBold, fontSize: 15, color: colors.white },
 });
