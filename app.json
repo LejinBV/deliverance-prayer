@@ -8,8 +8,12 @@
     "scheme": "deliveranceprayer",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
-      "bundleIdentifier": "org.jsrc.deliveranceprayer"
+      "bundleIdentifier": "org.jsrc.deliveranceprayer",
+      "supportsTablet": false,
+      "icon": "./assets/images/icon.png",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
