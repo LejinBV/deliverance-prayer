@@ -1,4 +1,7 @@
 // The lot box: a box of folded paper lots. Tap "Draw" → the box shakes, one lot rises, then onDrawn().
+import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
+import { CrossIcon } from 'phosphor-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
@@ -10,12 +13,10 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
 import { useApp } from '../context/AppContext';
 import { usePalette } from '../hooks/usePalette';
-import { colors, fonts } from '../theme';
 import { useShake } from '../hooks/useShake';
+import { colors, fonts } from '../theme';
 
 const TEXT = {
   prayer: {
@@ -98,7 +99,7 @@ export default function LotBox({ onDrawn }: { onDrawn: () => void }) {
           {/* Box */}
           <LinearGradient colors={[palette.red, palette.redDeep]} style={styles.box}>
             <View style={styles.boxRim} />
-            <Text style={styles.boxCross}>✝</Text>
+            <CrossIcon size={44} color={colors.gold} weight="fill" />
           </LinearGradient>
         </Animated.View>
 
@@ -150,7 +151,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   boxRim: { position: 'absolute', top: 0, left: 0, right: 0, height: 14, backgroundColor: 'rgba(255,219,102,0.35)' },
-  boxCross: { color: colors.gold, fontSize: 44 },
   button: {
     marginTop: 36,
     backgroundColor: colors.activePill,
