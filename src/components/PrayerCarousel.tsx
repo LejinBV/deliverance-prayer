@@ -1,26 +1,27 @@
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
+import { Cross, CrossIcon, Heart } from 'phosphor-react-native';
 import { useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { GestureDetector, useCompetingGestures, usePanGesture, useTapGesture } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
   cancelAnimation,
   interpolate,
   interpolateColor,
+  useAnimatedReaction,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
   type SharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { GestureDetector, useCompetingGestures, usePanGesture, useTapGesture } from 'react-native-gesture-handler';
-import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
-import { Cross, CrossIcon, Heart } from 'phosphor-react-native';
-import type { Prayer } from '../data/prayers';
+import { MIN_FAVOURITES, useApp } from '../context/AppContext';
 import { usePrayers } from '../context/PrayersContext';
-import { useApp, MIN_FAVOURITES } from '../context/AppContext';
-import { colors, fonts } from '../theme';
+import type { Prayer } from '../data/prayers';
 import { usePalette } from '../hooks/usePalette';
+import { colors, fonts } from '../theme';
 
 // ─── Tuning ──────────────────────────────────────────────────────────────
 const CARD_RATIO = 1287 / 900; // height / width of the card artwork
@@ -66,6 +67,15 @@ export default function PrayerCarousel() {
   const stageH = cardH + top * 2 + 24;
 
   const pos = useSharedValue(0);  // which card is in front (fractional while moving)
+  // Which card is in front (whole number). Drives the stacking order as a
+  // normal prop, because iOS doesn't re-stack views when zIndex is animated.
+  const [front, setFront] = useState(0);
+  useAnimatedReaction(
+    () => Math.round(pos.value),
+    (current, previous) => {
+      if (current !== previous) scheduleOnRN(setFront, current);
+    },
+  );
   const start = useSharedValue(0);
 
   // Toast for the "minimum 4" rule
@@ -158,6 +168,7 @@ export default function PrayerCarousel() {
               index={i}
               count={n}
               pos={pos}
+              front={front}
               lang={lang}
               cardW={cardW}
               cardH={cardH}
@@ -191,6 +202,7 @@ type CardProps = {
   index: number;
   count: number;
   pos: SharedValue<number>;
+  front: number;
   lang: 'ml' | 'en';
   cardW: number;
   cardH: number;
@@ -199,12 +211,14 @@ type CardProps = {
   top: number;
 };
 
-function Card({ prayer, index, count, pos, lang, cardW, cardH, spacing, left, top }: CardProps) {
+function Card({ prayer, index, count, pos, front, lang, cardW, cardH, spacing, left, top }: CardProps) {
+  // Front card on top, then its neighbours, then the rest
+  const zIndex = 100 - Math.abs(relative(index, front, count)) * 10;
+
   const cardStyle = useAnimatedStyle(() => {
     const r = relative(index, pos.value, count);
     const a = Math.abs(r);
     return {
-      zIndex: 10 - Math.round(a * 2), // only changes when cards swap order
       opacity: interpolate(a, [0, 1.3, 1.9], [1, 1, 0], Extrapolation.CLAMP),
       transform: [
         { perspective: 1200 },
@@ -232,7 +246,7 @@ function Card({ prayer, index, count, pos, lang, cardW, cardH, spacing, left, to
   const showTitle = prayer.showTitle !== false;
 
   return (
-    <Animated.View style={[styles.cardOuter, { left, top, width: cardW, height: cardH }, cardStyle]}>
+    <Animated.View style={[styles.cardOuter, { left, top, width: cardW, height: cardH, zIndex }, cardStyle]}>
       <View style={styles.cardInner}>
         {/* Background */}
         <Animated.View style={[{ position: 'absolute', top: 0, bottom: 0, left: -PARALLAX, right: -PARALLAX }, imageStyle]}>
