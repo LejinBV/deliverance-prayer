@@ -213,7 +213,10 @@ type CardProps = {
 
 function Card({ prayer, index, count, pos, front, lang, cardW, cardH, spacing, left, top }: CardProps) {
   // Front card on top, then its neighbours, then the rest
-  const zIndex = 100 - Math.abs(relative(index, front, count)) * 10;
+  // Big gaps between layers: on iOS, zIndex also sets the card's depth (zPosition),
+  // and the rotated side cards stick out ~70pt towards the viewer, so each layer
+  // needs to sit well behind the one in front of it.
+  const zIndex = 1000 - Math.abs(relative(index, front, count)) * 300;
 
   const cardStyle = useAnimatedStyle(() => {
     const r = relative(index, pos.value, count);
